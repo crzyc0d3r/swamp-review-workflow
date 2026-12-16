@@ -1,12 +1,15 @@
 # Swamp Review Workflow
 
-Move review coordination into deterministic code: validate a snapshot, collect independent findings, deduplicate identical concerns, apply a bounded recorded repair, validate again, and require fresh independent review before passing. The offline program uses explicit synthetic reviewer outputs and does not run an agent or edit a working tree.
+Replay a code review with synthetic findings and recorded repairs. The workflow
+validates each snapshot, combines duplicate findings and requires a fresh
+independent review after a repair. Set `--max-actor-calls 0` to see what happens
+when there is no repair budget. The replay never edits the working tree.
 
 Native command and resource adapters target the public [Garfield Swamp extension](https://github.com/adamhjk/garfield-extension), which implements the actual provider-backed workflow. The independent replay makes loop control and failure states inspectable without those services.
 
 ## Run
 
-Python 3.10+; no Python packages required.
+The offline demo uses only the Python 3.10+ standard library.
 
 ```powershell
 python -B app.py demo
@@ -34,19 +37,7 @@ python -B app.py inspect-resource --resource path/to/unwrapped-native-result.jso
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    S[Recorded snapshot] --> V[Deterministic validation gate]
-    V --> R[Bounded independent fixture reviews]
-    R --> D[Deduplicate identical findings]
-    D -->|Clean and validation passes| P[Passed result]
-    D -->|Findings or validation failure| B[Check repair budget]
-    B -->|Budget available| A[Next recorded repair snapshot]
-    A --> V
-    B -->|Exhausted or no progress| X[Blocked result]
-    V --> C[Versioned local checkpoint files]
-    R --> C
-```
+![Swamp Review Workflow · Architecture and data flow](docs/architecture.svg)
 
 ## Code map
 
